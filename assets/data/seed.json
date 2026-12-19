@@ -1,0 +1,618 @@
+{
+ "stores": [
+  {
+   "id": "toko-zaki",
+   "nama": "Butik Zaki",
+   "lokasi": "Trusmi, Cirebon",
+   "avatar": "avatar_1056_5230",
+   "jarak_km": 2.1,
+   "deskripsi": "Usaha batik tulis keluarga yang bekerja sama dengan pengrajin Madura dan Cirebon."
+  },
+  {
+   "id": "toko-lasem",
+   "nama": "Batik Lasem Lestari",
+   "lokasi": "Lasem, Rembang",
+   "avatar": "avatar_172_759",
+   "jarak_km": 4.6,
+   "deskripsi": "Pembatik tulis Lasem generasi ketiga dengan warna merah, biru, dan hijau khas pesisir."
+  },
+  {
+   "id": "toko-madura",
+   "nama": "Rumah Batik Madura",
+   "lokasi": "Bangkalan, Madura",
+   "avatar": "avatar_1056_5231",
+   "jarak_km": 7.8,
+   "deskripsi": "Kain dan pakaian batik Madura bermotif tegas dengan warna cerah."
+  }
+ ],
+ "products": [
+  {
+   "id": "prd-01",
+   "store_id": "toko-zaki",
+   "nama": "Kain Batik Madura Navy",
+   "kategori": "kain",
+   "harga": 385000,
+   "modal": 231000,
+   "meta": "Kain batik tulis · 2 m",
+   "deskripsi": "Kain batik tulis Madura berwarna dasar hitam dengan motif flora biru dan putih. Panjang sekitar 2 meter, cocok dijahit menjadi kemeja atau dipakai sebagai selendang.",
+   "stok": 12,
+   "stok_ukuran": {},
+   "gambar": [
+    "kain_batik_madura_navy_1",
+    "kain_batik_madura_navy_2",
+    "kain_batik_madura_navy_3"
+   ],
+   "rating": 4.8,
+   "jumlah_ulasan": 46,
+   "terjual": 132,
+   "favorit_toko": true
+  },
+  {
+   "id": "prd-02",
+   "store_id": "toko-zaki",
+   "nama": "Kemeja Batik Navy",
+   "kategori": "pakaian",
+   "harga": 420000,
+   "modal": 252000,
+   "meta": "Kemeja lengan pendek · S sampai XL",
+   "deskripsi": "Kemeja batik lengan pendek berwarna navy dengan motif flora kecil. Cocok untuk acara kerja maupun santai.",
+   "stok": 3,
+   "stok_ukuran": {
+    "S": 1,
+    "M": 1,
+    "L": 1,
+    "XL": 0
+   },
+   "gambar": [
+    "kemeja_batik_navy_1",
+    "kemeja_batik_navy_2",
+    "kemeja_batik_navy_3"
+   ],
+   "rating": 4.9,
+   "jumlah_ulasan": 88,
+   "terjual": 260,
+   "favorit_toko": true
+  },
+  {
+   "id": "prd-03",
+   "store_id": "toko-zaki",
+   "nama": "Kain Batik Madura Abu",
+   "kategori": "kain",
+   "harga": 310000,
+   "modal": 186000,
+   "meta": "Kain batik tulis · 2 m",
+   "deskripsi": "Kain batik Madura bernuansa abu-abu, hitam, dan putih dengan isen-isen halus. Netral dan mudah dipadukan.",
+   "stok": 20,
+   "stok_ukuran": {},
+   "gambar": [
+    "kain_batik_madura_abu_1",
+    "kain_batik_madura_abu_2",
+    "kain_batik_madura_abu_3"
+   ],
+   "rating": 4.7,
+   "jumlah_ulasan": 21,
+   "terjual": 64,
+   "favorit_toko": false
+  },
+  {
+   "id": "prd-04",
+   "store_id": "toko-zaki",
+   "nama": "Kain Madura Bunga Putih",
+   "kategori": "kain",
+   "harga": 350000,
+   "modal": 210000,
+   "meta": "Kain batik tulis · 2 m",
+   "deskripsi": "Kain batik Madura berwarna dasar navy dengan bunga putih berukuran besar. Tampil tegas untuk acara resmi.",
+   "stok": 8,
+   "stok_ukuran": {},
+   "gambar": [
+    "kain_madura_bunga_putih_1",
+    "kain_madura_bunga_putih_2",
+    "kain_madura_bunga_putih_3"
+   ],
+   "rating": 4.8,
+   "jumlah_ulasan": 33,
+   "terjual": 97,
+   "favorit_toko": false
+  },
+  {
+   "id": "prd-05",
+   "store_id": "toko-zaki",
+   "nama": "Sarung Batik Madura Navy",
+   "kategori": "pakaian",
+   "harga": 450000,
+   "modal": 270000,
+   "meta": "Sarung · 2 m",
+   "deskripsi": "Sarung batik Madura berwarna navy dengan motif flora. Nyaman dipakai untuk ibadah maupun acara keluarga.",
+   "stok": 5,
+   "stok_ukuran": {},
+   "gambar": [
+    "sarung_batik_madura_navy_1",
+    "sarung_batik_madura_navy_2",
+    "sarung_batik_madura_navy_3"
+   ],
+   "rating": 4.6,
+   "jumlah_ulasan": 18,
+   "terjual": 51,
+   "favorit_toko": false
+  },
+  {
+   "id": "prd-07",
+   "store_id": "toko-zaki",
+   "nama": "Selendang Madura Biru",
+   "kategori": "aksesori",
+   "harga": 275000,
+   "modal": 165000,
+   "meta": "Selendang · 2 m",
+   "deskripsi": "Selendang batik Madura bernuansa biru dan krem. Bisa dipakai sebagai syal atau penutup bahu.",
+   "stok": 0,
+   "stok_ukuran": {},
+   "gambar": [
+    "selendang_madura_biru_1",
+    "selendang_madura_biru_2",
+    "selendang_madura_biru_3"
+   ],
+   "rating": 4.9,
+   "jumlah_ulasan": 29,
+   "terjual": 83,
+   "favorit_toko": false
+  },
+  {
+   "id": "prd-08",
+   "store_id": "toko-zaki",
+   "nama": "Sarung Bantal Kawung",
+   "kategori": "aksesori",
+   "harga": 185000,
+   "modal": 111000,
+   "meta": "Sarung bantal · 40 x 40 cm",
+   "deskripsi": "Sarung bantal batik motif kawung biru putih. Sentuhan tradisional untuk ruang tamu.",
+   "stok": 15,
+   "stok_ukuran": {},
+   "gambar": [
+    "sarung_bantal_kawung_1",
+    "sarung_bantal_kawung_2",
+    "sarung_bantal_kawung_3"
+   ],
+   "rating": 4.7,
+   "jumlah_ulasan": 41,
+   "terjual": 176,
+   "favorit_toko": true
+  },
+  {
+   "id": "prd-09",
+   "store_id": "toko-lasem",
+   "nama": "Kain Batik Lasem Hitam Hijau",
+   "kategori": "kain",
+   "harga": 345000,
+   "modal": 207000,
+   "meta": "Kain batik tulis · 2 m",
+   "deskripsi": "Kain batik tulis Lasem berwarna dasar hitam dengan motif flora hijau dan putih dari koleksi Rumah Merah Lasem.",
+   "stok": 5,
+   "stok_ukuran": {},
+   "gambar": [
+    "kain_batik_lasem_hitam_hijau_1",
+    "kain_batik_lasem_hitam_hijau_2",
+    "kain_batik_lasem_hitam_hijau_3"
+   ],
+   "rating": 4.8,
+   "jumlah_ulasan": 24,
+   "terjual": 70,
+   "favorit_toko": false
+  },
+  {
+   "id": "prd-10",
+   "store_id": "toko-lasem",
+   "nama": "Kain Batik Lasem Biru Flora",
+   "kategori": "kain",
+   "harga": 415000,
+   "modal": 249000,
+   "meta": "Kain batik tulis · 2,25 m",
+   "deskripsi": "Kain batik tulis Lasem berwarna biru tua dengan motif flora putih yang halus. Cocok untuk kemeja maupun kebaya.",
+   "stok": 5,
+   "stok_ukuran": {},
+   "gambar": [
+    "kain_batik_lasem_biru_flora_1",
+    "kain_batik_lasem_biru_flora_2",
+    "kain_batik_lasem_biru_flora_3"
+   ],
+   "rating": 4.9,
+   "jumlah_ulasan": 112,
+   "terjual": 318,
+   "favorit_toko": false
+  },
+  {
+   "id": "prd-11",
+   "store_id": "toko-madura",
+   "nama": "Dress Batik Hijau Biru",
+   "kategori": "pakaian",
+   "harga": 489000,
+   "modal": 293000,
+   "meta": "Dress panjang · S sampai XL",
+   "deskripsi": "Dress panjang batik bermotif zig-zag hijau, biru, dan putih dengan ikat pinggang kain. Difoto pada manekin.",
+   "stok": 26,
+   "stok_ukuran": {
+    "S": 6,
+    "M": 7,
+    "L": 7,
+    "XL": 6
+   },
+   "gambar": [
+    "dress_batik_hijau_biru_1",
+    "dress_batik_hijau_biru_2",
+    "dress_batik_hijau_biru_3"
+   ],
+   "rating": 4.7,
+   "jumlah_ulasan": 36,
+   "terjual": 102,
+   "favorit_toko": false
+  },
+  {
+   "id": "prd-12",
+   "store_id": "toko-lasem",
+   "nama": "Kain Batik Lasem Biru Putih",
+   "kategori": "kain",
+   "harga": 365000,
+   "modal": 219000,
+   "meta": "Kain batik tulis · 2 m",
+   "deskripsi": "Kain batik tulis Lasem biru putih bermotif mandala dengan tumpal di bagian tepi.",
+   "stok": 5,
+   "stok_ukuran": {},
+   "gambar": [
+    "kain_batik_lasem_biru_putih_1",
+    "kain_batik_lasem_biru_putih_2",
+    "kain_batik_lasem_biru_putih_3"
+   ],
+   "rating": 4.8,
+   "jumlah_ulasan": 27,
+   "terjual": 79,
+   "favorit_toko": false
+  },
+  {
+   "id": "prd-13",
+   "store_id": "toko-madura",
+   "nama": "Kain Madura Navy Abu",
+   "kategori": "kain",
+   "harga": 340000,
+   "modal": 204000,
+   "meta": "Kain batik tulis · 2 m",
+   "deskripsi": "Kain batik Madura navy dengan sentuhan abu-abu. Dipakai sebagai sarung atau dijahit menjadi kemeja.",
+   "stok": 5,
+   "stok_ukuran": {},
+   "gambar": [
+    "kain_madura_navy_abu_1",
+    "kain_madura_navy_abu_2",
+    "kain_madura_navy_abu_3"
+   ],
+   "rating": 4.6,
+   "jumlah_ulasan": 15,
+   "terjual": 43,
+   "favorit_toko": false
+  },
+  {
+   "id": "prd-14",
+   "store_id": "toko-madura",
+   "nama": "Kemeja Batik Aksara",
+   "kategori": "pakaian",
+   "harga": 395000,
+   "modal": 237000,
+   "meta": "Kemeja lengan panjang · S sampai XL",
+   "deskripsi": "Kemeja batik hitam bermotif aksara berwarna putih. Desain modern yang tetap berakar pada tradisi.",
+   "stok": 5,
+   "stok_ukuran": {
+    "S": 1,
+    "M": 2,
+    "L": 1,
+    "XL": 1
+   },
+   "gambar": [
+    "kemeja_batik_aksara_1",
+    "kemeja_batik_aksara_2",
+    "kemeja_batik_aksara_3"
+   ],
+   "rating": 4.9,
+   "jumlah_ulasan": 64,
+   "terjual": 188,
+   "favorit_toko": false
+  }
+ ],
+ "reviews": [
+  {
+   "id": "ul-01-1",
+   "product_id": "prd-01",
+   "nama": "Rina Wulandari",
+   "bintang": 5,
+   "teks": "Warnanya persis seperti di foto, navy-nya dalam. Kainnya halus dan rapi waktu dijahit jadi kemeja.",
+   "varian": "Panjang 2 m",
+   "waktu": "2 minggu lalu"
+  },
+  {
+   "id": "ul-01-2",
+   "product_id": "prd-01",
+   "nama": "Dimas Prasetyo",
+   "bintang": 4,
+   "teks": "Motifnya bagus dan pengiriman cepat. Ada sedikit bau malam, hilang setelah dicuci sekali.",
+   "varian": "Panjang 2 m",
+   "waktu": "1 bulan lalu"
+  },
+  {
+   "id": "ul-02-1",
+   "product_id": "prd-02",
+   "nama": "Bayu Saputra",
+   "bintang": 5,
+   "teks": "Ukuran L pas di badan 70 kg. Bahannya adem, dipakai kerja seharian tetap nyaman.",
+   "varian": "Ukuran L",
+   "waktu": "5 hari lalu"
+  },
+  {
+   "id": "ul-02-2",
+   "product_id": "prd-02",
+   "nama": "Andre Kurniawan",
+   "bintang": 4,
+   "teks": "Jahitannya rapi dan kancingnya kuat. Sudah dua kali beli untuk seragam kantor.",
+   "varian": "Ukuran M",
+   "waktu": "3 minggu lalu"
+  },
+  {
+   "id": "ul-03-1",
+   "product_id": "prd-03",
+   "nama": "Sari Lestari",
+   "bintang": 5,
+   "teks": "Abu-abunya kalem, cocok untuk acara formal. Penjualnya ramah dan cepat membalas pesan.",
+   "varian": "Panjang 2 m",
+   "waktu": "1 minggu lalu"
+  },
+  {
+   "id": "ul-03-2",
+   "product_id": "prd-03",
+   "nama": "Yoga Firmansyah",
+   "bintang": 4,
+   "teks": "Kualitas oke untuk harganya. Lipatan dari pengiriman agak kusut, hilang setelah disetrika.",
+   "varian": "Panjang 2 m",
+   "waktu": "1 bulan lalu"
+  },
+  {
+   "id": "ul-04-1",
+   "product_id": "prd-04",
+   "nama": "Nadia Putri",
+   "bintang": 5,
+   "teks": "Bunga putihnya halus sekali, terlihat batik tulis asli. Dijadikan rok, banyak yang tanya beli di mana.",
+   "varian": "Panjang 2 m",
+   "waktu": "4 hari lalu"
+  },
+  {
+   "id": "ul-04-2",
+   "product_id": "prd-04",
+   "nama": "Lina Marlina",
+   "bintang": 4,
+   "teks": "Dikemas rapi pakai kertas, ada kartu cerita motifnya juga. Suka sekali.",
+   "varian": "Panjang 2 m",
+   "waktu": "2 minggu lalu"
+  },
+  {
+   "id": "ul-05-1",
+   "product_id": "prd-05",
+   "nama": "Hendra Gunawan",
+   "bintang": 5,
+   "teks": "Sarungnya tebal tapi tidak panas. Dipakai salat Jumat, nyaman.",
+   "varian": "Panjang 2 m",
+   "waktu": "1 minggu lalu"
+  },
+  {
+   "id": "ul-05-2",
+   "product_id": "prd-05",
+   "nama": "Fajar Ramadhan",
+   "bintang": 4,
+   "teks": "Warnanya sedikit lebih gelap dari foto, tapi tetap bagus.",
+   "varian": "Panjang 2 m",
+   "waktu": "1 bulan lalu"
+  },
+  {
+   "id": "ul-07-1",
+   "product_id": "prd-07",
+   "nama": "Dewi Rahmawati",
+   "bintang": 5,
+   "teks": "Birunya cantik dan kainnya ringan, enak dililit di leher atau dipakai sebagai outer.",
+   "varian": "Panjang 2 m",
+   "waktu": "1 minggu lalu"
+  },
+  {
+   "id": "ul-07-2",
+   "product_id": "prd-07",
+   "nama": "Maya Sari",
+   "bintang": 4,
+   "teks": "Dijadikan kado untuk ibu, beliau senang sekali.",
+   "varian": "Panjang 2 m",
+   "waktu": "1 bulan lalu"
+  },
+  {
+   "id": "ul-08-1",
+   "product_id": "prd-08",
+   "nama": "Rizky Hidayat",
+   "bintang": 5,
+   "teks": "Ruang tamu langsung terlihat beda. Resletingnya halus dan sarungnya gampang dicuci.",
+   "varian": "40 x 40 cm",
+   "waktu": "6 hari lalu"
+  },
+  {
+   "id": "ul-08-2",
+   "product_id": "prd-08",
+   "nama": "Indah Permata",
+   "bintang": 4,
+   "teks": "Motif kawungnya rapi. Ukurannya pas untuk bantal sofa standar.",
+   "varian": "40 x 40 cm",
+   "waktu": "3 minggu lalu"
+  },
+  {
+   "id": "ul-09-1",
+   "product_id": "prd-09",
+   "nama": "Tri Wahyuni",
+   "bintang": 5,
+   "teks": "Hijaunya khas Lasem, belum pernah lihat warna seperti ini di toko biasa.",
+   "varian": "Panjang 2 m",
+   "waktu": "2 minggu lalu"
+  },
+  {
+   "id": "ul-09-2",
+   "product_id": "prd-09",
+   "nama": "Agus Setiawan",
+   "bintang": 4,
+   "teks": "Bagus, hanya pengiriman ke luar Jawa butuh 5 hari.",
+   "varian": "Panjang 2 m",
+   "waktu": "1 bulan lalu"
+  },
+  {
+   "id": "ul-10-1",
+   "product_id": "prd-10",
+   "nama": "Putri Amelia",
+   "bintang": 5,
+   "teks": "Flora birunya detail sekali, terlihat dikerjakan dengan sabar. Sepadan dengan harganya.",
+   "varian": "Panjang 2,25 m",
+   "waktu": "2 hari lalu"
+  },
+  {
+   "id": "ul-10-2",
+   "product_id": "prd-10",
+   "nama": "Wahyu Nugroho",
+   "bintang": 4,
+   "teks": "Dijahit jadi kemeja, sisa kainnya masih cukup untuk masker.",
+   "varian": "Panjang 2,25 m",
+   "waktu": "2 minggu lalu"
+  },
+  {
+   "id": "ul-11-1",
+   "product_id": "prd-11",
+   "nama": "Siti Aminah",
+   "bintang": 5,
+   "teks": "Dress panjangnya sopan dan adem, cocok untuk ke kantor maupun pengajian.",
+   "varian": "Ukuran L",
+   "waktu": "1 minggu lalu"
+  },
+  {
+   "id": "ul-11-2",
+   "product_id": "prd-11",
+   "nama": "Rahma Dewi",
+   "bintang": 4,
+   "teks": "Bagus, tapi bagian pinggang agak longgar untuk saya. Cek panduan ukuran dulu ya.",
+   "varian": "Ukuran M",
+   "waktu": "1 bulan lalu"
+  },
+  {
+   "id": "ul-12-1",
+   "product_id": "prd-12",
+   "nama": "Eka Saputri",
+   "bintang": 5,
+   "teks": "Kombinasi biru putihnya segar. Warnanya tidak luntur setelah dicuci.",
+   "varian": "Panjang 2 m",
+   "waktu": "5 hari lalu"
+  },
+  {
+   "id": "ul-12-2",
+   "product_id": "prd-12",
+   "nama": "Joko Susilo",
+   "bintang": 4,
+   "teks": "Pesan dua lembar untuk seragam keluarga, motifnya rapi dan seragam.",
+   "varian": "Panjang 2 m",
+   "waktu": "3 minggu lalu"
+  },
+  {
+   "id": "ul-13-1",
+   "product_id": "prd-13",
+   "nama": "Fitri Handayani",
+   "bintang": 5,
+   "teks": "Warnanya netral dan gampang dipadukan. Kainnya tidak kaku.",
+   "varian": "Panjang 2 m",
+   "waktu": "1 minggu lalu"
+  },
+  {
+   "id": "ul-13-2",
+   "product_id": "prd-13",
+   "nama": "Bambang Wijaya",
+   "bintang": 4,
+   "teks": "Sesuai deskripsi. Semoga ke depan ada pilihan panjang 2,5 m.",
+   "varian": "Panjang 2 m",
+   "waktu": "1 bulan lalu"
+  },
+  {
+   "id": "ul-14-1",
+   "product_id": "prd-14",
+   "nama": "Galih Pratama",
+   "bintang": 5,
+   "teks": "Motif aksaranya unik, sering ditanya orang. Lengan panjangnya pas.",
+   "varian": "Ukuran L",
+   "waktu": "4 hari lalu"
+  },
+  {
+   "id": "ul-14-2",
+   "product_id": "prd-14",
+   "nama": "Reza Mahendra",
+   "bintang": 4,
+   "teks": "Bahannya tebal tapi tetap adem, jahitan kerahnya rapi.",
+   "varian": "Ukuran XL",
+   "waktu": "2 minggu lalu"
+  }
+ ],
+ "forum_topics": [
+  {
+   "id": "frm-1",
+   "nama": "Ayu Sekar",
+   "peran": "Pengrajin, Pekalongan",
+   "kategori": "Pemasaran",
+   "judul": "Cara foto kain batik pakai HP agar warnanya tidak pucat?",
+   "isi": "Hasil foto saya lebih terang dari kain aslinya."
+  },
+  {
+   "id": "frm-2",
+   "nama": "Budi Prasetya",
+   "peran": "Penjahit, Solo",
+   "kategori": "Produksi",
+   "judul": "Lebih untung jual kain atau dijahit jadi kemeja dulu?",
+   "isi": "Modal saya terbatas, bingung mau fokus jual kain lembaran atau kemeja jadi."
+  },
+  {
+   "id": "frm-3",
+   "nama": "Dewi Rahayu",
+   "peran": "Pembatik, Lasem",
+   "kategori": "Keuangan",
+   "judul": "Pengalaman mengajukan KUR pertama kali",
+   "isi": "Baru saja mengajukan KUR di bank penyalur. Mau berbagi prosesnya di sini."
+  }
+ ],
+ "forum_replies": [
+  {
+   "id": "blz-1",
+   "topic_id": "frm-1",
+   "nama": "Budi Prasetya",
+   "isi": "Foto dekat jendela siang hari tanpa lampu kilat. Taruh kertas putih sebagai pembanding."
+  },
+  {
+   "id": "blz-2",
+   "topic_id": "frm-1",
+   "nama": "Dewi Rahayu",
+   "isi": "Tulis juga di deskripsi bahwa warna bisa sedikit berbeda."
+  },
+  {
+   "id": "blz-3",
+   "topic_id": "frm-2",
+   "nama": "Ayu Sekar",
+   "isi": "Kain lebih cepat laku. Kemeja untungnya lebih besar, tapi perlu stok banyak ukuran. Coba sistem pesan dulu."
+  },
+  {
+   "id": "blz-4",
+   "topic_id": "frm-2",
+   "nama": "Dewi Rahayu",
+   "isi": "Saya mulai dari kain, lalu jahit kemeja hanya untuk motif yang paling laris."
+  },
+  {
+   "id": "blz-5",
+   "topic_id": "frm-3",
+   "nama": "Budi Prasetya",
+   "isi": "Berapa lama sampai dananya cair, Kak? Dokumen apa yang paling ditanya?"
+  },
+  {
+   "id": "blz-6",
+   "topic_id": "frm-3",
+   "nama": "Ayu Sekar",
+   "isi": "Siapkan catatan keuangan yang rapi. Petugas bank biasanya menanyakan omzet bulanan."
+  }
+ ]
+}
