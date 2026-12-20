@@ -9,7 +9,8 @@ void main() {
     final state = AppState(LocalBackend());
     await tester.runAsync(state.init);
     await tester.pumpWidget(ChangeNotifierProvider.value(value: state, child: const BatikKitaApp()));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 1700));
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Saya pembeli'.toUpperCase()), findsOneWidget);
   });
 }

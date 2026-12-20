@@ -46,13 +46,20 @@ class BatikKitaApp extends StatelessWidget {
   }
 }
 
-class RootGate extends StatelessWidget {
+class RootGate extends StatefulWidget {
   const RootGate({super.key});
+  @override
+  State<RootGate> createState() => _RootGateState();
+}
+
+class _RootGateState extends State<RootGate> {
+  bool introDone = false;
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    if (!s.ready) return const SplashLoading();
-    if (!s.onboarded) return const OnboardingScreen();
+    // S01 Pembuka tampil tiap aplikasi dibuka, lalu P01 bila belum masuk akun.
+    if (!introDone || !s.ready) return IntroScreen(onDone: () => setState(() => introDone = true));
+    if (s.user == null && !s.onboarded) return const OnboardingScreen();
     if (s.mode == 'penjual' && s.isSeller) return const SellerShell();
     return const BuyerShell();
   }

@@ -89,7 +89,7 @@ class AppState extends ChangeNotifier {
       final raw = await _kv.read('prefs');
       if (raw != null) {
         final p = jsonDecode(raw) as Map<String, dynamic>;
-        onboarded = p['onboarded'] == true;
+        // Halaman pembuka (P01) tampil tiap kali aplikasi dibuka selama belum masuk akun, sesuai alur Figma.
         themeMode = ThemeMode.values.firstWhere((m) => m.name == p['theme'], orElse: () => ThemeMode.dark);
         mode = (p['mode'] as String?) ?? 'pembeli';
         cart = ((p['cart'] as List?) ?? []).map((e) => CartItem.fromMap(Map<String, dynamic>.from(e as Map))).toList();

@@ -8,41 +8,29 @@ import '../theme/app_theme.dart';
 import '../util/format.dart';
 import '../widgets/common.dart';
 import '../theme/icons.dart';
+import 'buyer_home.dart' show BkLogo;
 
 void popToRoot(BuildContext context) => Navigator.of(context).popUntil((r) => r.isFirst);
 
 class SplashLoading extends StatelessWidget {
   const SplashLoading({super.key});
   @override
-  Widget build(BuildContext context) => Scaffold(
-        body: Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('BATIK KITA', style: context.tt.displayLarge),
-          const SizedBox(height: 16),
-          const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)),
-        ])),
-      );
+  Widget build(BuildContext context) => const IntroScreen();
 }
 
-/// S01 Pembuka 1–3 + P01 Splash.
-class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+/// S01 Pembuka 1–3: logo muncul, nama & slogan memudar masuk, garis memanjang.
+class IntroScreen extends StatefulWidget {
+  const IntroScreen({super.key, this.onDone});
+  final VoidCallback? onDone;
   @override
-  State<OnboardingScreen> createState() => _OnboardingScreenState();
+  State<IntroScreen> createState() => _IntroScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> {
-  int i = 0;
-  Timer? t;
-  final imgs = ['splash', 'hero', 'kat_kain'];
-  @override
-  void initState() {
-    super.initState();
-    t = Timer.periodic(const Duration(seconds: 3), (_) => setState(() => i = (i + 1) % imgs.length));
-  }
-
+class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStateMixin {
+  late final a = AnimationController(vsync: this, duration: const Duration(milliseconds: 1600))..forward().whenComplete(() => widget.onDone?.call());
   @override
   void dispose() {
-    t?.cancel();
+    a.dispose();
     super.dispose();
   }
 
@@ -50,34 +38,87 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final c = context.bk;
     return Scaffold(
+      body: AnimatedBuilder(
+        animation: a,
+        builder: (context, _) {
+          final logo = Curves.easeOutBack.transform((a.value / 0.4).clamp(0, 1));
+          final text = Curves.easeOut.transform(((a.value - 0.4) / 0.35).clamp(0, 1));
+          final line = Curves.easeInOut.transform(((a.value - 0.45) / 0.4).clamp(0, 1));
+          return Center(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Opacity(opacity: (a.value / 0.25).clamp(0, 1), child: Transform.scale(scale: 0.6 + 0.4 * logo, child: const BkLogo(size: 81))),
+              const SizedBox(height: 30),
+              Opacity(
+                opacity: text,
+                child: Transform.translate(
+                  offset: Offset(0, 8 * (1 - text)),
+                  child: Text('BATIK KITA', style: TextStyle(fontFamily: kFont, fontSize: 17.5, fontWeight: FontWeight.w700, letterSpacing: 3.5, color: c.text)),
+                ),
+              ),
+              const SizedBox(height: 22),
+              Container(width: 1 + 119 * line, height: 1, color: c.text2.withValues(alpha: 0.45)),
+              const SizedBox(height: 21),
+              Opacity(
+                opacity: text,
+                child: Text('BATIK TULIS NUSANTARA', style: TextStyle(fontFamily: kFont, fontSize: 11, fontWeight: FontWeight.w500, letterSpacing: 3.5, color: c.text2)),
+              ),
+            ]),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// P01 Splash: pilih masuk sebagai pembeli / penjual, atau jelajahi tanpa akun.
+class OnboardingScreen extends StatelessWidget {
+  const OnboardingScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final c = context.bk;
+    const white = Color(0xFFF2F1EC);
+    return Scaffold(
       body: Stack(fit: StackFit.expand, children: [
-        AnimatedSwitcher(duration: const Duration(milliseconds: 700), child: BkImage(imgs[i], key: ValueKey(i))),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c.bg.withValues(alpha: 0.1), c.bg.withValues(alpha: 0.75), c.bg], stops: const [0.2, 0.55, 0.8]),
+        Align(
+          alignment: Alignment.topCenter,
+          child: FractionallySizedBox(
+            heightFactor: 600 / 844,
+            widthFactor: 1,
+            child: Stack(fit: StackFit.expand, children: [
+              const ColorFiltered(colorFilter: ColorFilter.matrix([0.2126, 0.7152, 0.0722, 0, 0, 0.2126, 0.7152, 0.0722, 0, 0, 0.2126, 0.7152, 0.0722, 0, 0, 0, 0, 0, 1, 0]), child: BkImage('splash')),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withValues(alpha: 0.25), Colors.transparent, c.bg.withValues(alpha: 0.85), c.bg], stops: const [0, 0.3, 0.75, 1]),
+                ),
+              ),
+            ]),
           ),
         ),
         SafeArea(
           child: Constrained(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('BATIK KITA', style: context.tt.displaySmall),
+                const Row(children: [
+                  _WhiteLogo(),
+                  SizedBox(width: 10),
+                  Text('BATIK KITA', style: TextStyle(fontFamily: kFont, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 3.5, color: white)),
+                ]),
                 const Spacer(),
-                Text('KENAKAN\nWARISANMU.', style: context.tt.displayLarge!.copyWith(fontSize: 52)),
+                Text('KENAKAN\nWARISANMU.', style: TextStyle(fontFamily: kDisplay, fontSize: 52, height: 0.98, color: c.text)),
+                const SizedBox(height: 22),
+                Text('Belanja batik langsung dari pengrajin, dan kelola usaha batikmu dalam satu aplikasi.', style: TextStyle(fontFamily: kFont, fontSize: 15, height: 1.5, color: c.text2)),
                 const SizedBox(height: 12),
-                Text('Belanja batik langsung dari pengrajin, dan kelola usaha batikmu dalam satu aplikasi.', style: context.tt.bodyLarge),
-                const SizedBox(height: 28),
-                Text('MASUK ATAU DAFTAR SEBAGAI', style: context.tt.labelMedium),
+                Text('MASUK ATAU DAFTAR SEBAGAI', style: TextStyle(fontFamily: kFont, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1.5, color: c.text2)),
                 const SizedBox(height: 12),
-                Btn('Saya pembeli', icon: Icons.shopping_bag_outlined, onTap: () => push(context, const LoginScreen())),
+                Btn('Saya pembeli', onTap: () => push(context, const LoginScreen())),
                 const SizedBox(height: 12),
-                Btn('Saya penjual UMKM', kind: BtnKind.outline, icon: Icons.storefront_outlined, onTap: () => push(context, const LoginScreen(asSeller: true))),
-                const SizedBox(height: 8),
+                Btn('Saya penjual UMKM', kind: BtnKind.outline, onTap: () => push(context, const LoginScreen(asSeller: true))),
+                const SizedBox(height: 10),
                 Center(
                   child: TextButton(
                     onPressed: () => context.read<AppState>().finishOnboarding(),
-                    child: Text('Jelajahi dulu tanpa akun', style: context.tt.titleSmall!.copyWith(decoration: TextDecoration.underline)),
+                    child: Text('Jelajahi dulu tanpa akun', style: TextStyle(fontFamily: kFont, fontSize: 14, fontWeight: FontWeight.w600, color: c.text2)),
                   ),
                 ),
               ]),
@@ -87,6 +128,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ]),
     );
   }
+}
+
+class _WhiteLogo extends StatelessWidget {
+  const _WhiteLogo();
+  @override
+  Widget build(BuildContext context) => Theme(data: buildTheme(BK.dark), child: const BkLogo(size: 26));
 }
 
 /// P02 / P02b Masuk.

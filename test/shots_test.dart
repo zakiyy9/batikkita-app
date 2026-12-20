@@ -47,7 +47,7 @@ Future<void> snap(WidgetTester t, String name) async {
   File('test/shots/$name.png').writeAsBytesSync(bytes!.buffer.asUint8List());
 }
 
-Future<AppState> boot(WidgetTester t, {String? login, String mode = 'pembeli', ThemeMode theme = ThemeMode.dark}) async {
+Future<AppState> boot(WidgetTester t, {String? login, String mode = 'pembeli', ThemeMode theme = ThemeMode.dark, bool noOnboard = false}) async {
   t.view.physicalSize = const Size(390, 844);
   t.view.devicePixelRatio = 1;
   t.view.padding = const FakeViewPadding(top: 47, bottom: 34);
@@ -56,17 +56,32 @@ Future<AppState> boot(WidgetTester t, {String? login, String mode = 'pembeli', T
   await t.runAsync(() async {
     await loadFonts();
     await s.init();
-    s.finishOnboarding();
+    if (!noOnboard) s.finishOnboarding();
     if (login != null) await s.signIn(login, 'batik123');
     s.setMode(mode);
     s.setTheme(theme);
   });
   await t.pumpWidget(RepaintBoundary(key: key, child: ChangeNotifierProvider.value(value: s, child: const BatikKitaApp())));
-  await t.pump();
+  await t.pump(const Duration(milliseconds: 1700));
+  await t.pump(const Duration(milliseconds: 500));
   return s;
 }
 
 void main() {
+  testWidgets('S01 intro + P01', (t) async {
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    final s = AppState(LocalBackend());
+    await t.runAsync(() async {
+      await loadFonts();
+      await s.init();
+    });
+    await t.pumpWidget(RepaintBoundary(key: key, child: ChangeNotifierProvider.value(value: s, child: const BatikKitaApp())));
+    await t.pump(const Duration(milliseconds: 1200));
+    await snap(t, 'S01');
+    await t.pump(const Duration(milliseconds: 1000));
+    await snap(t, 'P01');
+  });
   testWidgets('P04 beranda', (t) async {
     await boot(t);
     await snap(t, 'P04');
