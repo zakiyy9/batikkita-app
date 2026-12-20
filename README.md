@@ -56,7 +56,7 @@ Akun demo (mode demo saja), kata sandi `batik123`:
 
 ## Mengaktifkan link web (sekali saja)
 
-**Settings → Pages → Build and deployment → Source: GitHub Actions**. Setelah itu setiap push ke `main` memperbarui web dan APK secara otomatis.
+**Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `gh-pages` / `(root)` → Save**. Setelah itu setiap push ke `main` memperbarui web dan APK secara otomatis.
 
 ## Menjalankan di komputer
 
