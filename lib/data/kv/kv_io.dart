@@ -49,3 +49,10 @@ class KvStore {
     if (await f.exists()) await f.delete();
   }
 }
+
+/// Penanda sesi: hidup selama aplikasi berjalan, hilang saat aplikasi ditutup.
+class SessionFlag {
+  static final _m = <String, bool>{};
+  static bool get(String key) => _m[key] ?? false;
+  static void set(String key, bool v) => _m[key] = v;
+}

@@ -21,3 +21,20 @@ class KvStore {
     } catch (_) {}
   }
 }
+
+/// Penanda sesi: bertahan saat halaman di-refresh, hilang saat tab/aplikasi ditutup.
+class SessionFlag {
+  static bool get(String key) {
+    try {
+      return web.window.sessionStorage.getItem('batikkita_$key') == '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  static void set(String key, bool v) {
+    try {
+      v ? web.window.sessionStorage.setItem('batikkita_$key', '1') : web.window.sessionStorage.removeItem('batikkita_$key');
+    } catch (_) {}
+  }
+}

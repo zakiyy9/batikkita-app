@@ -85,11 +85,12 @@ class AppState extends ChangeNotifier {
 
   // ---------------------------------------------------------------- startup
   Future<void> init() async {
+    // P01 tampil tiap aplikasi/tab baru dibuka; saat refresh (sesi sama) langsung ke halaman terakhir.
+    onboarded = SessionFlag.get('masuk');
     try {
       final raw = await _kv.read('prefs');
       if (raw != null) {
         final p = jsonDecode(raw) as Map<String, dynamic>;
-        // Halaman pembuka (P01) tampil tiap kali aplikasi dibuka selama belum masuk akun, sesuai alur Figma.
         themeMode = ThemeMode.values.firstWhere((m) => m.name == p['theme'], orElse: () => ThemeMode.dark);
         mode = (p['mode'] as String?) ?? 'pembeli';
         cart = ((p['cart'] as List?) ?? []).map((e) => CartItem.fromMap(Map<String, dynamic>.from(e as Map))).toList();
@@ -167,6 +168,7 @@ class AppState extends ChangeNotifier {
 
   void finishOnboarding() {
     onboarded = true;
+    SessionFlag.set('masuk', true);
     _savePrefs();
     notifyListeners();
   }
@@ -228,6 +230,7 @@ class AppState extends ChangeNotifier {
   Future<void> signIn(String email, String pass) async {
     user = await backend.signIn(email, pass);
     onboarded = true;
+    SessionFlag.set('masuk', true);
     await refresh(silent: true);
     await _pushToast('Berhasil masuk');
   }
@@ -235,6 +238,7 @@ class AppState extends ChangeNotifier {
   Future<void> signUp({required String nama, required String email, required String telepon, required String pass, String? namaToko, String? lokasiToko}) async {
     user = await backend.signUp(nama: nama, email: email, telepon: telepon, password: pass);
     onboarded = true;
+    SessionFlag.set('masuk', true);
     try {
       await backend.updateProfile(user!);
     } catch (_) {}
@@ -255,6 +259,7 @@ class AppState extends ChangeNotifier {
     }
     mode = 'penjual';
     onboarded = true;
+    SessionFlag.set('masuk', true);
     await _savePrefs();
     notifyListeners();
   }
@@ -264,6 +269,7 @@ class AppState extends ChangeNotifier {
     user = null;
     mode = 'pembeli';
     onboarded = false;
+    SessionFlag.set('masuk', false);
     kasir.clear();
     await _savePrefs();
     await refresh(silent: true);

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'data/app_state.dart';
 import 'data/backend.dart';
+import 'data/kv_store.dart' show SessionFlag;
 import 'screens/buyer_home.dart';
 import 'screens/seller.dart';
 import 'screens/start.dart';
@@ -53,7 +54,8 @@ class RootGate extends StatefulWidget {
 }
 
 class _RootGateState extends State<RootGate> {
-  bool introDone = false;
+  // Saat refresh di sesi yang sama, intro dilewati agar tetap di halaman terakhir.
+  bool introDone = SessionFlag.get('masuk');
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
