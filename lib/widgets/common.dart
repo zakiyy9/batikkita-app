@@ -325,7 +325,7 @@ class ProductCard extends StatelessWidget {
             ),
           ]),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

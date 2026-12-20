@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:provider/provider.dart';
 
@@ -479,7 +481,34 @@ class _PromoPager extends StatefulWidget {
 }
 
 class _PromoPagerState extends State<_PromoPager> {
+  static const n = 3;
+  static const start = n * 1000; // halaman "tak terbatas" agar dari slide 3 lanjut maju ke slide 1
+  final ctl = PageController(initialPage: start);
   int i = 0;
+  Timer? timer;
+
+  /// Sesuai Figma: geser otomatis tiap 4 detik, animasi 0,4 detik ease-in-out.
+  void _schedule() {
+    timer?.cancel();
+    timer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!mounted || !ctl.hasClients) return;
+      ctl.nextPage(duration: const Duration(milliseconds: 400), curve: Curves.easeInOut);
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _schedule();
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    ctl.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.bk;
@@ -492,7 +521,21 @@ class _PromoPagerState extends State<_PromoPager> {
       _PromoCard(img: 'promo2', tag: 'GRATIS UNTUK SEMUA', title: 'KENALI MOTIF\nSEBELUM MEMBELI', sub: 'Artikel dan forum gratis', cta: 'Mulai belajar  →', onTap: () => push(context, const LearnScreen())),
     ];
     return Column(children: [
-      SizedBox(height: 188, child: PageView(onPageChanged: (v) => setState(() => i = v), children: slides)),
+      SizedBox(
+        height: 188,
+        child: NotificationListener<ScrollStartNotification>(
+          // Saat digeser manual, hitung ulang 4 detik dari awal.
+          onNotification: (e) {
+            if (e.dragDetails != null) _schedule();
+            return false;
+          },
+          child: PageView.builder(
+            controller: ctl,
+            onPageChanged: (v) => setState(() => i = v % n),
+            itemBuilder: (_, v) => slides[v % n],
+          ),
+        ),
+      ),
       const SizedBox(height: 8),
       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
         for (var d = 0; d < slides.length; d++)
