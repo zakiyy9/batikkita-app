@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
@@ -12,6 +12,7 @@ import 'cart_checkout.dart';
 import 'learn.dart';
 import 'orders.dart';
 import 'product.dart';
+import '../theme/icons.dart';
 
 class BuyerShell extends StatefulWidget {
   const BuyerShell({super.key});
@@ -28,7 +29,8 @@ class _BuyerShellState extends State<BuyerShell> {
     return ValueListenableBuilder<int>(
       valueListenable: BuyerShell.tab,
       builder: (context, i, _) => Scaffold(
-        body: IndexedStack(index: i, children: const [HomeTab(), ShopTab(), CartTab(), OrdersTab(), AccountTab()]),
+        extendBody: true,
+        body: IndexedStack(index: i, children: const [HomeTab(), NavPad(ShopTab()), NavPad(CartTab()), NavPad(OrdersTab()), NavPad(AccountTab())]),
         bottomNavigationBar: BkNavBar(
           index: i,
           onTap: (v) => BuyerShell.tab.value = v,
@@ -53,42 +55,68 @@ class BkNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.bk;
-    return SafeArea(
-      top: false,
+    final hl = c.isDark ? const Color(0x24FFFFFF) : const Color(0x14000000);
+    final hlBorder = c.isDark ? const Color(0x38FFFFFF) : const Color(0x1F000000);
+    final safe = MediaQuery.of(context).viewPadding.bottom;
+    return MediaQuery.removePadding(
+      context: context,
+      removeBottom: true,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+        padding: EdgeInsets.fromLTRB(12, 0, 12, safe > 30 ? safe - 18 : 12),
         child: Constrained(
-          child: Container(
-            height: 66,
-            decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(33), border: Border.all(color: c.border)),
-            padding: const EdgeInsets.all(5),
-            child: Row(children: [
-              for (var i = 0; i < items.length; i++)
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(28),
-                    onTap: () => onTap(i),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      decoration: BoxDecoration(color: i == index ? c.card2 : Colors.transparent, borderRadius: BorderRadius.circular(28), border: Border.all(color: i == index ? c.borderStrong : Colors.transparent)),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Badge(
-                          isLabelVisible: items[i].$3 > 0,
-                          label: Text('${items[i].$3}'),
-                          backgroundColor: c.red,
-                          child: Icon(items[i].$1, size: 22, color: i == index ? c.text : c.text2),
+          child: DecoratedBox(
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(31), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: c.isDark ? 0.35 : 0.08), blurRadius: 30, offset: const Offset(0, 10))]),
+            child: Glass(
+              radius: 31,
+              child: SizedBox(
+                height: 62,
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Row(children: [
+                    for (var i = 0; i < items.length; i++)
+                      Expanded(
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => onTap(i),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOut,
+                            decoration: BoxDecoration(color: i == index ? hl : Colors.transparent, borderRadius: BorderRadius.circular(27), border: Border.all(color: i == index ? hlBorder : Colors.transparent)),
+                            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                              Badge(
+                                isLabelVisible: items[i].$3 > 0,
+                                label: Text('${items[i].$3}'),
+                                backgroundColor: c.red,
+                                child: Icon(items[i].$1, size: 22, color: i == index ? c.text : c.text2),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(items[i].$2, maxLines: 1, overflow: TextOverflow.clip, style: TextStyle(fontFamily: kFont, fontSize: 11, letterSpacing: -0.1, fontWeight: i == index ? FontWeight.w600 : FontWeight.w500, color: i == index ? c.text : c.text2)),
+                            ]),
+                          ),
                         ),
-                        const SizedBox(height: 2),
-                        Text(items[i].$2, maxLines: 1, overflow: TextOverflow.clip, style: TextStyle(fontFamily: kFont, fontSize: 11, fontWeight: i == index ? FontWeight.w700 : FontWeight.w500, color: i == index ? c.text : c.text2)),
-                      ]),
-                    ),
-                  ),
+                      ),
+                  ]),
                 ),
-            ]),
+              ),
+            ),
           ),
         ),
       ),
     );
+  }
+}
+
+/// Ruang bawah agar isi bisa digulir melewati navigasi kaca.
+const kNavSpace = 110.0;
+
+/// Memberi jarak bawah setinggi navigasi kaca untuk tab yang tidak menggulir di bawahnya.
+class NavPad extends StatelessWidget {
+  const NavPad(this.child, {super.key});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final b = MediaQuery.of(context).viewPadding.bottom;
+    return Padding(padding: EdgeInsets.only(bottom: 62 + (b > 30 ? b - 18 : 12)), child: MediaQuery.removePadding(context: context, removeBottom: true, child: child));
   }
 }
 
@@ -113,19 +141,45 @@ class CircleIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.bk;
-    return Material(
-      color: filled ? Colors.black.withValues(alpha: 0.55) : c.card2,
-      shape: CircleBorder(side: BorderSide(color: filled ? Colors.transparent : c.border)),
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Badge(isLabelVisible: badge > 0, label: Text('$badge'), backgroundColor: c.red, child: Icon(icon, size: 22, color: filled ? Colors.white : c.text)),
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Glass(
+          radius: 22,
+          color: filled ? Colors.black.withValues(alpha: 0.55) : null,
+          borderColor: filled ? Colors.white24 : null,
+          child: SizedBox(width: 44, height: 44, child: Icon(icon, size: 22, color: filled ? const Color(0xFFF2F1EC) : c.text)),
         ),
-      ),
+        if (badge > 0)
+          Positioned(
+            right: -2,
+            top: -2,
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 18),
+              height: 18,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: c.primary, borderRadius: BorderRadius.circular(9)),
+              child: Text('$badge', style: TextStyle(fontFamily: kFont, fontSize: 11, fontWeight: FontWeight.w700, color: c.onPrimary)),
+            ),
+          ),
+      ]),
     );
+  }
+}
+
+/// Logo kelopak Batik Kita (4 lingkaran + inti), sesuai Figma.
+class BkLogo extends StatelessWidget {
+  const BkLogo({super.key, this.size = 24});
+  final double size;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.bk;
+    final u = size / 24;
+    Widget dot(double l, double t, double d, Color col) => Positioned(left: l * u, top: t * u, child: Container(width: d * u, height: d * u, decoration: BoxDecoration(color: col, shape: BoxShape.circle)));
+    return SizedBox(width: size, height: size, child: Stack(children: [
+      dot(6, 0, 12, c.text), dot(12, 6, 12, c.text), dot(6, 12, 12, c.text), dot(0, 6, 12, c.text), dot(8.5, 8.5, 7, c.isDark ? const Color(0xFF090909) : Colors.white),
+    ]));
   }
 }
 
@@ -140,151 +194,353 @@ class HomeTab extends StatelessWidget {
     final terlaris = [...cat]..sort((a, b) => b.terjual.compareTo(a.terjual));
     final baru = [...cat]..sort((a, b) => b.dibuat.compareTo(a.dibuat));
     final kats = [('Kain', 'kain', 'kat_kain'), ('Pakaian', 'pakaian', 'kat_pakaian'), ('Aksesori', 'aksesori', 'kat_aksesori'), ('Sekitar', 'sekitar', 'kat_sekitar')];
-    return SafeArea(
-      bottom: false,
-      child: RefreshIndicator(
-        onRefresh: s.refresh,
-        child: Constrained(
-          maxWidth: 720,
-          child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
-            Row(children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(color: c.card2, borderRadius: BorderRadius.circular(24), border: Border.all(color: c.border)),
-                child: Row(children: [
-                  Icon(Icons.local_florist_outlined, size: 18, color: c.text),
-                  const SizedBox(width: 8),
-                  Text('BATIK KITA', style: context.tt.labelLarge!.copyWith(letterSpacing: 3, fontSize: 13)),
+    final motif = [('Flora', 'motif_flora'), ('Kawung', 'sarung_bantal_kawung_1'), ('Aksara', 'kemeja_batik_aksara_2'), ('Isen-isen', 'kain_madura_bunga_putih_1')];
+    final unggulan = cat.where((p) => p.nama.contains('Biru Flora')).firstOrNull ?? cat.firstOrNull;
+    final rekomendasi = cat.where((p) => !terlaris.take(4).contains(p)).toList();
+    void goShop(String f) {
+      BuyerShell.shopFilter.value = f;
+      BuyerShell.tab.value = 1;
+    }
+
+    const white = Color(0xFFF2F1EC);
+    const soft = Color(0xFFCFCFCF);
+    return RefreshIndicator(
+      onRefresh: s.refresh,
+      child: Constrained(
+        maxWidth: 720,
+        child: CustomScrollView(slivers: [
+          SliverToBoxAdapter(
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 2, 24, 0),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(children: [
+                    Transform.translate(
+                      offset: const Offset(-10, 0),
+                      child: Glass(
+                        radius: 22,
+                        child: SizedBox(
+                          height: 44,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(10, 0, 16, 0),
+                            child: Row(mainAxisSize: MainAxisSize.min, children: [
+                              const BkLogo(),
+                              const SizedBox(width: 10),
+                              Text('BATIK KITA', style: TextStyle(fontFamily: kFont, fontSize: 13, fontWeight: FontWeight.w700, letterSpacing: 3.5, color: c.text)),
+                            ]),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                    CircleIcon(Icons.notifications_none, badge: s.unreadCount, onTap: () => push(context, const NotificationsScreen())),
+                    const SizedBox(width: 12),
+                    CircleIcon(Icons.shopping_cart_outlined, badge: s.cartCount, onTap: () => BuyerShell.tab.value = 2),
+                  ]),
+                  const SizedBox(height: 12),
+                  Text(s.user == null ? 'Selamat datang' : 'Halo, ${s.user!.nama.split(' ').first}', style: TextStyle(fontFamily: kFont, fontSize: 14, color: c.text2)),
+                  const SizedBox(height: 10),
+                  GestureDetector(
+                    onTap: () => push(context, const SearchScreen()),
+                    child: Glass(
+                      radius: 24,
+                      child: SizedBox(
+                        height: 48,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: Row(children: [Icon(Icons.search, size: 22, color: c.text), const SizedBox(width: 10), Text('Cari kain, kemeja, atau motif', style: TextStyle(fontFamily: kFont, fontSize: 14, color: c.hint))]),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  // Hero 342x460
+                  GestureDetector(
+                    onTap: () => goShop('kain'),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(22),
+                      child: SizedBox(
+                        height: 460,
+                        child: Stack(fit: StackFit.expand, children: [
+                          const BkImage('hero'),
+                          const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x0D090909), Color(0x59090909), Color(0xF2090909)], stops: [0, 0.45, 1]))),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
+                              const Text('KOLEKSI MADURA 2026', style: TextStyle(fontFamily: kFont, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 2.2, color: soft)),
+                              const SizedBox(height: 8),
+                              const Text('BATIK TULIS,\nDIBUAT TANGAN.', style: TextStyle(fontFamily: kDisplay, fontSize: 40, height: 1.04, color: white)),
+                              const SizedBox(height: 8),
+                              const SizedBox(width: 290, child: Text('Kain dan pakaian langsung dari pengrajin.', style: TextStyle(fontFamily: kFont, fontSize: 14, height: 1.2, color: soft))),
+                              const SizedBox(height: 32),
+                              Container(
+                                height: 44,
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                                decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(14)),
+                                child: const Text('BELANJA KOLEKSI', style: TextStyle(fontFamily: kFont, fontWeight: FontWeight.w700, letterSpacing: 1.2, fontSize: 14, color: Color(0xFF090909))),
+                              ),
+                            ]),
+                          ),
+                        ]),
+                      ),
+                    ),
+                  ),
+                  const _Label('Kategori'),
+                  Row(children: [
+                    for (final (i, k) in kats.indexed) ...[
+                      if (i > 0) const SizedBox(width: 10),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => k.$2 == 'sekitar' ? push(context, const NearbyScreen()) : goShop(k.$2),
+                          child: Column(children: [
+                            AspectRatio(aspectRatio: 1, child: BkImage(k.$3, radius: 18)),
+                            const SizedBox(height: 8),
+                            Text(k.$1, style: TextStyle(fontFamily: kFont, fontSize: 13, fontWeight: FontWeight.w600, color: c.text)),
+                          ]),
+                        ),
+                      ),
+                    ],
+                  ]),
+                  _Label('Koleksi terbaru', action: 'Lihat semua', onAction: () => goShop('semua')),
                 ]),
               ),
-              const Spacer(),
-              CircleIcon(Icons.notifications_none, badge: s.unreadCount, onTap: () => push(context, const NotificationsScreen())),
-              const SizedBox(width: 10),
-              CircleIcon(Icons.shopping_cart_outlined, badge: s.cartCount, onTap: () => BuyerShell.tab.value = 2),
-            ]),
-            const SizedBox(height: 14),
-            Text(s.user == null ? 'Selamat datang' : 'Halo, ${s.user!.nama.split(' ').first}', style: context.tt.bodySmall),
-            const SizedBox(height: 8),
-            InkWell(
-              onTap: () => push(context, const SearchScreen()),
-              borderRadius: BorderRadius.circular(24),
-              child: Container(
-                height: 48,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(color: c.card2, borderRadius: BorderRadius.circular(24), border: Border.all(color: c.border)),
-                child: Row(children: [Icon(Icons.search, color: c.text2), const SizedBox(width: 10), Text('Cari kain, kemeja, atau motif', style: context.tt.bodySmall)]),
-              ),
             ),
-            const SizedBox(height: 16),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: SizedBox(
-                height: 360,
-                child: Stack(fit: StackFit.expand, children: [
-                  const BkImage('hero'),
-                  const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Colors.black87]))),
+          ),
+          SliverToBoxAdapter(child: _HScroll(products: baru.take(6).toList())),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            sliver: SliverList.list(children: [
+              const SizedBox(height: 36),
+              const _PromoPager(),
+              const _Label('Pilihan motif', top: 20),
+              Row(children: [
+                for (final (i, m) in motif.indexed) ...[
+                  if (i > 0) const SizedBox(width: 10),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => push(context, const SearchScreen()),
+                      child: Column(children: [
+                        Container(
+                          width: 72,
+                          height: 72,
+                          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: c.border)),
+                          child: ClipOval(child: BkImage(m.$2)),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(m.$1, style: TextStyle(fontFamily: kFont, fontSize: 13, color: c.text)),
+                      ]),
+                    ),
+                  ),
+                ],
+              ]),
+              const _Label('Toko di BatikKita', top: 32),
+            ]),
+          ),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 44,
+              child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 24), children: [
+                for (final st in s.stores)
                   Padding(
-                    padding: const EdgeInsets.all(18),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
-                      const Text('KOLEKSI MADURA 2026', style: TextStyle(fontFamily: kFont, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2, color: Colors.white)),
-                      const SizedBox(height: 6),
-                      const Text('BATIK TULIS,\nDIBUAT TANGAN.', style: TextStyle(fontFamily: kDisplay, fontSize: 34, height: 1.05, color: Colors.white)),
-                      const SizedBox(height: 6),
-                      const Text('Kain dan pakaian langsung dari pengrajin.', style: TextStyle(fontFamily: kFont, fontSize: 13, color: Colors.white)),
-                      const SizedBox(height: 14),
-                      Material(
-                        color: const Color(0xFFF2F1EC),
-                        shape: const StadiumBorder(),
-                        child: InkWell(
-                          customBorder: const StadiumBorder(),
-                          onTap: () {
-                            BuyerShell.shopFilter.value = 'kain';
-                            BuyerShell.tab.value = 1;
-                          },
-                          child: const Padding(padding: EdgeInsets.symmetric(horizontal: 18, vertical: 12), child: Text('BELANJA KOLEKSI', style: TextStyle(fontFamily: kFont, fontWeight: FontWeight.w700, letterSpacing: 1.2, fontSize: 13, color: Color(0xFF090909)))),
+                    padding: const EdgeInsets.only(right: 8),
+                    child: GestureDetector(
+                      onTap: () => push(context, StoreScreen(storeId: st.id)),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(5, 5, 16, 5),
+                        decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(22), border: Border.all(color: c.borderStrong)),
+                        child: Row(children: [
+                          Avatar(image: st.avatar, nama: st.nama, size: 34),
+                          const SizedBox(width: 8),
+                          Text(st.nama, style: TextStyle(fontFamily: kFont, fontSize: 13, fontWeight: FontWeight.w600, color: c.text)),
+                        ]),
+                      ),
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            sliver: SliverList.list(children: [
+              _Label('Terlaris', action: 'Lihat semua', onAction: () => goShop('semua'), top: 24),
+              ProductGrid(products: terlaris.take(4).toList(), onOpen: (p) => openProduct(context, p), onAdd: (p) => quickAdd(context, p)),
+              if (unggulan != null) ...[
+                const _Label('Produk unggulan', top: 36),
+                GestureDetector(
+                  onTap: () => openProduct(context, unggulan),
+                  child: Container(
+                    height: 220,
+                    decoration: BoxDecoration(color: c.isDark ? const Color(0xFF1B1B1B) : Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: c.border)),
+                    clipBehavior: Clip.antiAlias,
+                    child: Row(children: [
+                      SizedBox(width: 150, child: BkImage(unggulan.gambarUtama, radius: 20)),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 24, 16, 20),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('UNGGULAN PEKAN INI', style: TextStyle(fontFamily: kFont, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1.2, color: c.isDark ? const Color(0xFF8FA6BF) : c.navy)),
+                            const SizedBox(height: 6),
+                            Text(unggulan.nama, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: kFont, fontSize: 17, height: 1.2, fontWeight: FontWeight.w600, color: c.text)),
+                            const SizedBox(height: 6),
+                            Text('${unggulan.kategoriLabel}  ·  ${unggulan.meta.split('·').last.trim()}', style: TextStyle(fontFamily: kFont, fontSize: 12, color: c.text2)),
+                            const Spacer(),
+                            Text(rupiah(s.hargaOf(unggulan)), style: TextStyle(fontFamily: kFont, fontSize: 17, fontWeight: FontWeight.w700, color: c.text)),
+                            const SizedBox(height: 10),
+                            Container(
+                              height: 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: c.isDark ? const Color(0xFF5A5A5A) : c.borderStrong)),
+                              child: Text('LIHAT PRODUK', style: TextStyle(fontFamily: kFont, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: c.text)),
+                            ),
+                          ]),
                         ),
                       ),
                     ]),
                   ),
-                ]),
+                ),
+              ],
+              const _Label('Rekomendasi untukmu', top: 36),
+            ]),
+          ),
+          SliverToBoxAdapter(child: _HScroll(products: rekomendasi.take(6).toList())),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(24, 36, 24, kNavSpace),
+            sliver: SliverToBoxAdapter(
+              child: GestureDetector(
+                onTap: () => push(context, const LearnScreen()),
+                child: Container(
+                  height: 84,
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                  decoration: BoxDecoration(color: c.card, borderRadius: BorderRadius.circular(18), border: Border.all(color: c.border)),
+                  child: Row(children: [
+                    Icon(Icons.school_outlined, color: c.text),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Belajar dan komunitas', style: TextStyle(fontFamily: kFont, fontSize: 15, fontWeight: FontWeight.w600, color: c.text)),
+                        const SizedBox(height: 4),
+                        Text('Artikel, pelatihan, modal & forum', style: TextStyle(fontFamily: kFont, fontSize: 12, color: c.text2)),
+                      ]),
+                    ),
+                    Icon(Icons.chevron_right, color: c.text),
+                  ]),
+                ),
               ),
             ),
-            const SectionLabel('Kategori'),
-            Row(children: [
-              for (final k in kats)
-                Expanded(
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
-                    onTap: () {
-                      if (k.$2 == 'sekitar') {
-                        push(context, const NearbyScreen());
-                      } else {
-                        BuyerShell.shopFilter.value = k.$2;
-                        BuyerShell.tab.value = 1;
-                      }
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Column(children: [AspectRatio(aspectRatio: 1, child: BkImage(k.$3, radius: 16)), const SizedBox(height: 6), Text(k.$1, style: context.tt.labelSmall!.copyWith(color: c.text))]),
-                    ),
-                  ),
-                ),
-            ]),
-            SectionLabel('Terlaris', action: 'Lihat semua', onAction: () {
-              BuyerShell.shopFilter.value = 'semua';
-              BuyerShell.tab.value = 1;
-            }),
-            ProductGrid(products: terlaris.take(4).toList(), onOpen: (p) => openProduct(context, p), onAdd: (p) => quickAdd(context, p)),
-            const SectionLabel('Promo'),
-            SizedBox(
-              height: 170,
-              child: ListView(scrollDirection: Axis.horizontal, children: [
-                _PromoCard(img: 'promo1', title: 'POTONGAN Rp25.000 UNTUK PESANANMU', sub: 'Pakai kupon di Konfirmasi Pesanan', onTap: () => BuyerShell.tab.value = 1),
-                _PromoCard(img: 'unggulan', title: 'GRATIS ONGKIR DARI UMKM SEKITAR', sub: 'Lihat toko sekitar →', onTap: () => push(context, const NearbyScreen())),
-                _PromoCard(img: 'promo2', title: 'KENALI MOTIF SEBELUM MEMBELI', sub: 'Artikel dan forum gratis', onTap: () => push(context, const LearnScreen())),
-              ]),
-            ),
-            const SectionLabel('Produk terbaru'),
-            ProductGrid(products: baru.take(6).toList(), onOpen: (p) => openProduct(context, p), onAdd: (p) => quickAdd(context, p)),
-            const SizedBox(height: 16),
-            MenuRow(icon: Icons.school_outlined, title: 'Belajar & komunitas', subtitle: 'Artikel, pelatihan, modal & forum', onTap: () => push(context, const LearnScreen())),
-          ]),
-        ),
+          ),
+        ]),
       ),
     );
   }
 }
 
+class _Label extends StatelessWidget {
+  const _Label(this.text, {this.action, this.onAction, this.top = 32});
+  final String text;
+  final String? action;
+  final VoidCallback? onAction;
+  final double top;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.bk;
+    return Padding(
+      padding: EdgeInsets.only(top: top, bottom: 12),
+      child: Row(children: [
+        Expanded(child: Text(text.toUpperCase(), style: TextStyle(fontFamily: kFont, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 1.5, color: c.text2))),
+        if (action != null) GestureDetector(onTap: onAction, child: Text(action!, style: TextStyle(fontFamily: kFont, fontSize: 13, fontWeight: FontWeight.w600, color: c.text))),
+      ]),
+    );
+  }
+}
+
+/// Deretan kartu produk yang digeser ke samping (164 x 316).
+class _HScroll extends StatelessWidget {
+  const _HScroll({required this.products});
+  final List<Product> products;
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 316,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          itemCount: products.length,
+          separatorBuilder: (_, _) => const SizedBox(width: 14),
+          itemBuilder: (context, i) => SizedBox(width: 164, child: ProductCard(product: products[i], onTap: () => openProduct(context, products[i]), onAdd: () => quickAdd(context, products[i]))),
+        ),
+      );
+}
+
+/// Banner promo yang bisa digeser + titik penanda (titik aktif putih).
+class _PromoPager extends StatefulWidget {
+  const _PromoPager();
+  @override
+  State<_PromoPager> createState() => _PromoPagerState();
+}
+
+class _PromoPagerState extends State<_PromoPager> {
+  int i = 0;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.bk;
+    final slides = [
+      _PromoCard(img: 'promo1', tag: 'EKSKLUSIF DI BATIKKITA', title: 'POTONGAN 10%\nKAIN TULIS MADURA', sub: 'Sampai 31 Des 2026  ·  kode KITA10', cta: 'Lihat kain  →', onTap: () {
+        BuyerShell.shopFilter.value = 'kain';
+        BuyerShell.tab.value = 1;
+      }),
+      _PromoCard(img: 'unggulan', tag: 'KHUSUS PEMBELI SEKITAR', title: 'GRATIS ONGKIR\nDARI UMKM SEKITAR', sub: 'Kupon di Konfirmasi Pesanan', cta: 'Lihat toko sekitar  →', onTap: () => push(context, const NearbyScreen())),
+      _PromoCard(img: 'promo2', tag: 'GRATIS UNTUK SEMUA', title: 'KENALI MOTIF\nSEBELUM MEMBELI', sub: 'Artikel dan forum gratis', cta: 'Mulai belajar  →', onTap: () => push(context, const LearnScreen())),
+    ];
+    return Column(children: [
+      SizedBox(height: 188, child: PageView(onPageChanged: (v) => setState(() => i = v), children: slides)),
+      const SizedBox(height: 8),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        for (var d = 0; d < slides.length; d++)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: d == i ? c.text : const Color(0xFF737373).withValues(alpha: 0.7)),
+          ),
+      ]),
+    ]);
+  }
+}
+
 class _PromoCard extends StatelessWidget {
-  const _PromoCard({required this.img, required this.title, required this.sub, required this.onTap});
+  const _PromoCard({required this.img, required this.tag, required this.title, required this.sub, required this.cta, required this.onTap});
   final String img;
+  final String tag;
   final String title;
   final String sub;
+  final String cta;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(right: 12),
-        child: InkWell(
-          onTap: onTap,
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: ClipRRect(
           borderRadius: BorderRadius.circular(20),
-          child: SizedBox(
-            width: 300,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: Stack(fit: StackFit.expand, children: [
-                BkImage(img),
-                const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.black87, Colors.transparent]))),
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
-                    SizedBox(width: 200, child: Text(title, style: const TextStyle(fontFamily: kDisplay, fontSize: 22, height: 1.1, color: Colors.white))),
-                    const SizedBox(height: 6),
-                    Text(sub, style: const TextStyle(fontFamily: kFont, fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
-                  ]),
+          child: Stack(fit: StackFit.expand, children: [
+            BkImage(img),
+            const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xF2090909), Color(0x59090909), Color(0x1A090909)], stops: [0, 0.75, 1]))),
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: const Color(0xFF24364B), borderRadius: BorderRadius.circular(10)),
+                  child: Text(tag, style: const TextStyle(fontFamily: kFont, fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1, color: Color(0xFFF2F1EC))),
                 ),
+                const SizedBox(height: 8),
+                Text(title, style: const TextStyle(fontFamily: kDisplay, fontSize: 26, height: 1.08, color: Color(0xFFF2F1EC))),
+                const Spacer(),
+                Text(sub, style: const TextStyle(fontFamily: kFont, fontSize: 12, color: Color(0xFFCFCFCF))),
+                const SizedBox(height: 12),
+                Text(cta, style: const TextStyle(fontFamily: kFont, fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFF2F1EC))),
               ]),
             ),
-          ),
+          ]),
         ),
       );
 }

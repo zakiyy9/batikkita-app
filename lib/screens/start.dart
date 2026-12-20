@@ -1,12 +1,13 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
 import '../theme/app_theme.dart';
 import '../util/format.dart';
 import '../widgets/common.dart';
+import '../theme/icons.dart';
 
 void popToRoot(BuildContext context) => Navigator.of(context).popUntil((r) => r.isFirst);
 

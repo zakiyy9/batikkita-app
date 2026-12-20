@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../util/format.dart';
 import '../widgets/common.dart';
 import 'start.dart';
+import '../theme/icons.dart';
 
 /// U01 Belajar & komunitas.
 class LearnScreen extends StatelessWidget {

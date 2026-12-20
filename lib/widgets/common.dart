@@ -1,12 +1,13 @@
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
 import '../data/models.dart';
 import '../theme/app_theme.dart';
 import '../util/format.dart';
+import '../theme/icons.dart';
 
 AppState st(BuildContext c) => c.read<AppState>();
 
@@ -76,21 +77,21 @@ class Btn extends StatelessWidget {
       opacity: disabled && !busy ? 0.45 : 1,
       child: Material(
         color: bg,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(height / 2), side: BorderSide(color: border, width: 1.3)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: border, width: 1.3)),
         child: InkWell(
-          customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(height / 2)),
+          customBorder: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           onTap: disabled ? null : onTap,
           child: SizedBox(
             height: height,
             width: expand ? double.infinity : null,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                 if (busy)
                   SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: fg))
                 else ...[
                   if (icon != null) ...[Icon(icon, size: 18, color: fg), const SizedBox(width: 8)],
-                  Flexible(child: Text(label.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: kFont, fontWeight: FontWeight.w700, fontSize: 14, letterSpacing: 1.2, color: fg))),
+                  Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(label.toUpperCase(), maxLines: 1, style: TextStyle(fontFamily: kFont, fontWeight: FontWeight.w700, fontSize: 14, letterSpacing: 1.2, color: fg)))),
                 ],
               ]),
             ),
@@ -147,7 +148,7 @@ class CardBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.bk;
     return Material(
-      color: color ?? c.card2,
+      color: color ?? c.card,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius), side: border ? BorderSide(color: c.border) : BorderSide.none),
       clipBehavior: Clip.antiAlias,
       child: InkWell(onTap: onTap, child: Padding(padding: padding, child: child)),
@@ -173,10 +174,26 @@ class SectionLabel extends StatelessWidget {
 }
 
 class PageTitle extends StatelessWidget {
-  const PageTitle(this.text, {super.key});
+  const PageTitle(this.text, {super.key, this.plain = false});
   final String text;
+  /// true = huruf Montserrat tebal (judul tab penjual di Figma), false = Anton kapital.
+  final bool plain;
   @override
-  Widget build(BuildContext context) => Text(text.toUpperCase(), style: context.tt.displayMedium);
+  Widget build(BuildContext context) => Align(
+        alignment: Alignment.centerLeft,
+        child: Transform.translate(
+          offset: const Offset(-8, 0),
+          child: Glass(
+            radius: 20,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 7),
+              child: plain
+                  ? Text(text, style: TextStyle(fontFamily: kFont, fontSize: 20, height: 1.35, fontWeight: FontWeight.w700, color: context.bk.text))
+                  : Text(text.toUpperCase(), style: context.tt.displaySmall!.copyWith(fontSize: 24, height: 1.1)),
+            ),
+          ),
+        ),
+      );
 }
 
 class Pill extends StatelessWidget {
@@ -259,49 +276,83 @@ class ProductCard extends StatelessWidget {
     final p = product;
     final harga = s.hargaOf(p);
     final habis = p.stok <= 0;
-    return InkWell(
+    final promo = s.promoOf(p);
+    final baru = DateTime.now().difference(p.dibuat).inDays < 30 && p.terjual < 20;
+    final fav = s.favorites.contains(p.id);
+    const white = Color(0xFFF2F1EC);
+    Widget chip(Widget child) => Container(
+          height: 21,
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: const Color(0xCC090909), borderRadius: BorderRadius.circular(10)),
+          child: child,
+        );
+    const chipText = TextStyle(fontFamily: kFont, fontSize: 11, fontWeight: FontWeight.w600, color: white);
+    return GestureDetector(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
+      behavior: HitTestBehavior.opaque,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         AspectRatio(
           aspectRatio: 164 / 205,
           child: Stack(fit: StackFit.expand, children: [
-            BkImage(p.gambarUtama, radius: 18),
-            if (habis) Container(decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(18)), alignment: Alignment.center, child: const Pill('Habis')),
+            BkImage(p.gambarUtama, radius: 14),
+            if (habis) Container(decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(14)), alignment: Alignment.center, child: chip(const Text('Stok habis', style: chipText))),
+            if (promo != null)
+              Positioned(left: 8, top: 8, child: Container(height: 21, padding: const EdgeInsets.symmetric(horizontal: 8), alignment: Alignment.center, decoration: BoxDecoration(color: c.red, borderRadius: BorderRadius.circular(10)), child: Text(promo.label, style: chipText)))
+            else if (baru)
+              Positioned(left: 8, top: 8, child: chip(const Text('Baru', style: chipText))),
             Positioned(
               left: 8,
               bottom: 8,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(12)),
-                child: Text('★ ${s.ratingOf(p).toStringAsFixed(1).replaceAll('.', ',')} (${s.ulasanOf(p)})', style: const TextStyle(fontFamily: kFont, fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white)),
-              ),
+              child: chip(Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.star_rounded, size: 13, color: white),
+                const SizedBox(width: 4),
+                Text('${s.ratingOf(p).toStringAsFixed(1).replaceAll('.', ',')} (${s.ulasanOf(p)})', style: chipText),
+              ])),
             ),
-            if (s.promoOf(p) != null) Positioned(left: 8, top: 8, child: Pill(s.promoOf(p)!.label, color: c.red, fg: Colors.white)),
-            if (onAdd != null && !habis)
-              Positioned(
-                right: 8,
-                bottom: 8,
-                child: Material(
-                  color: c.navy,
-                  shape: const CircleBorder(),
-                  child: InkWell(customBorder: const CircleBorder(), onTap: onAdd, child: const SizedBox(width: 40, height: 40, child: Icon(Icons.add, color: Colors.white))),
+            Positioned(
+              right: 8,
+              top: 8,
+              child: GestureDetector(
+                onTap: () => s.user == null ? toast(context, 'Masuk dulu untuk menyimpan favorit') : s.toggleFavorite(p.id),
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: const BoxDecoration(color: Color(0x99090909), shape: BoxShape.circle),
+                  child: Icon(fav ? Icons.favorite : Icons.favorite_border, size: 20, color: fav ? const Color(0xFFE5675C) : white),
                 ),
               ),
+            ),
           ]),
         ),
         const SizedBox(height: 8),
-        Text(p.nama, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall),
-        const SizedBox(height: 2),
-        Text('${p.kategoriLabel} · ${p.meta.split('·').last.trim()}', maxLines: 1, overflow: TextOverflow.ellipsis, style: context.tt.labelSmall),
-        const SizedBox(height: 4),
-        Row(children: [
-          Text(rupiah(harga), style: context.tt.titleSmall!.copyWith(fontWeight: FontWeight.w700)),
-          if (harga != p.harga) ...[
-            const SizedBox(width: 6),
-            Flexible(child: Text(rupiah(p.harga), overflow: TextOverflow.ellipsis, style: context.tt.labelSmall!.copyWith(decoration: TextDecoration.lineThrough))),
-          ],
-        ]),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(height: 36, child: Text(p.nama, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: kFont, fontSize: 14, height: 1.25, fontWeight: FontWeight.w600, color: c.text))),
+            const SizedBox(height: 2),
+            Text('${p.kategoriLabel}  ·  ${p.meta.split('·').last.trim()}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: kFont, fontSize: 12, height: 1.3, color: c.text2)),
+            const SizedBox(height: 6),
+            Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(rupiah(harga), style: TextStyle(fontFamily: kFont, fontSize: 15, fontWeight: FontWeight.w700, color: c.text)),
+                  if (harga != p.harga) Text(rupiah(p.harga), overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: kFont, fontSize: 11, color: c.text2, decoration: TextDecoration.lineThrough)),
+                ]),
+              ),
+              if (onAdd != null)
+                GestureDetector(
+                  onTap: habis ? () => toast(context, 'Stok habis') : onAdd,
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(color: habis ? c.raised : c.navy, shape: BoxShape.circle),
+                    child: Icon(Icons.add, size: 22, color: habis ? c.text2 : const Color(0xFFF2F1EC)),
+                  ),
+                ),
+            ]),
+          ]),
+        ),
       ]),
     );
   }
@@ -319,7 +370,7 @@ class ProductGrid extends StatelessWidget {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.zero,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisSpacing: 18, crossAxisSpacing: 14, childAspectRatio: 0.52),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisSpacing: 20, crossAxisSpacing: 14, childAspectRatio: 164 / 316),
           itemCount: products.length,
           itemBuilder: (_, i) => ProductCard(product: products[i], onTap: () => onOpen(products[i]), onAdd: onAdd == null ? null : () => onAdd!(products[i])),
         );
@@ -536,5 +587,5 @@ class Constrained extends StatelessWidget {
   final Widget child;
   final double maxWidth;
   @override
-  Widget build(BuildContext context) => Align(alignment: Alignment.topCenter, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child));
+  Widget build(BuildContext context) => Align(alignment: Alignment.topCenter, heightFactor: 1, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: maxWidth), child: child));
 }

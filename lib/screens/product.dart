@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
@@ -11,6 +11,7 @@ import '../widgets/common.dart';
 import 'buyer_home.dart';
 import 'cart_checkout.dart';
 import 'start.dart';
+import '../theme/icons.dart';
 
 /// P12 / P13 Detail produk.
 class ProductDetailScreen extends StatefulWidget {
@@ -108,7 +109,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   const SizedBox(height: 4),
                   InkWell(
                     onTap: () => push(context, AllReviewsScreen(productId: p.id)),
-                    child: Text('★ ${s.ratingOf(p).toStringAsFixed(1).replaceAll('.', ',')} · ${s.ulasanOf(p)} ulasan · ${p.terjual} terjual', style: context.tt.titleSmall!.copyWith(fontSize: 13)),
+                    child: Row(children: [
+                      Icon(Icons.star_rounded, size: 16, color: c.text),
+                      const SizedBox(width: 4),
+                      Text('${s.ratingOf(p).toStringAsFixed(1).replaceAll('.', ',')}  ·  ${s.ulasanOf(p)} ulasan  ·  ${p.terjual} terjual', style: context.tt.titleSmall!.copyWith(fontSize: 13)),
+                    ]),
                   ),
                   if (p.pakaiUkuran) ...[
                     SectionLabel('Pilih ukuran', action: 'Panduan ukuran', onAction: () => showSizeGuide(context)),
@@ -175,12 +180,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               right: 0,
               bottom: 0,
               child: Container(
-                color: c.bg,
-                padding: EdgeInsets.fromLTRB(20, 12, 20, 12 + MediaQuery.paddingOf(context).bottom),
+                decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [c.bgBottom.withValues(alpha: 0), c.bgBottom, c.bgBottom], stops: const [0, 0.35, 1])),
+                padding: EdgeInsets.fromLTRB(24, 24, 24, 12 + MediaQuery.paddingOf(context).bottom),
                 child: Row(children: [
-                  Expanded(flex: 2, child: Btn('+ Keranjang', kind: BtnKind.outline, onTap: sisa <= 0 ? () => toast(context, 'Stok habis') : () => act(false))),
+                  Expanded(flex: 5, child: Btn('+ Keranjang', kind: BtnKind.outline, onTap: sisa <= 0 ? () => toast(context, 'Stok habis') : () => act(false))),
                   const SizedBox(width: 12),
-                  Expanded(flex: 3, child: Btn('Beli sekarang', onTap: sisa <= 0 ? () => toast(context, 'Stok habis') : () => act(true))),
+                  Expanded(flex: 8, child: Btn('Beli sekarang', onTap: sisa <= 0 ? () => toast(context, 'Stok habis') : () => act(true))),
                 ]),
               ),
             ),

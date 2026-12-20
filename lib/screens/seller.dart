@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
@@ -12,6 +12,7 @@ import 'buyer_home.dart';
 import 'learn.dart';
 import 'orders.dart';
 import 'product.dart';
+import '../theme/icons.dart';
 
 class SellerShell extends StatelessWidget {
   const SellerShell({super.key});
@@ -22,7 +23,8 @@ class SellerShell extends StatelessWidget {
     return ValueListenableBuilder<int>(
       valueListenable: tab,
       builder: (context, i, _) => Scaffold(
-        body: IndexedStack(index: i, children: const [DashboardTab(), ProductsTab(), KasirTab(), ReportTab(), SellerMoreTab()]),
+        extendBody: true,
+        body: IndexedStack(index: i, children: const [NavPad(DashboardTab()), NavPad(ProductsTab()), NavPad(KasirTab()), NavPad(ReportTab()), NavPad(SellerMoreTab())]),
         bottomNavigationBar: BkNavBar(index: i, onTap: (v) => tab.value = v, items: [
           (Icons.storefront_outlined, 'Toko', s.storeOrders.where((o) => o.status == OrderStatus.dikemas).length),
           (Icons.shopping_bag_outlined, 'Produk', 0),
@@ -59,7 +61,7 @@ class DashboardTab extends StatelessWidget {
         child: Constrained(
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
             Row(children: [
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Halo', style: context.tt.labelSmall), Text(st.nama, style: context.tt.titleLarge)])),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Halo', style: TextStyle(fontFamily: kFont, fontSize: 14, color: c.text2)), const SizedBox(height: 2), PageTitle(st.nama, plain: true)])),
               CircleIcon(Icons.notifications_none, badge: s.unreadCount, onTap: () => push(context, const NotificationsScreen())),
             ]),
             const SizedBox(height: 14),
@@ -271,7 +273,7 @@ class _ProductsTabState extends State<ProductsTab> {
       bottom: false,
       child: Constrained(
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
-          Row(children: [const Expanded(child: PageTitle('Produk')), CircleIcon(Icons.add, onTap: () => push(context, const ProductFormScreen()))]),
+          Row(children: [const Expanded(child: PageTitle('Produk', plain: true)), CircleIcon(Icons.add, onTap: () => push(context, const ProductFormScreen()))]),
           const SizedBox(height: 12),
           TextField(onChanged: (v) => setState(() => q = v), decoration: const InputDecoration(hintText: 'Cari produk toko', prefixIcon: Icon(Icons.search))),
           const SizedBox(height: 14),
@@ -512,14 +514,12 @@ class _KasirTabState extends State<KasirTab> {
         child: Column(children: [
           Expanded(
             child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 12), children: [
-              const PageTitle('Kasir'),
+              const PageTitle('Kasir', plain: true),
               const SizedBox(height: 12),
               TextField(onChanged: (v) => setState(() => q = v), decoration: const InputDecoration(hintText: 'Cari produk', prefixIcon: Icon(Icons.search))),
               const SizedBox(height: 10),
               Row(children: [
-                Text('Ukuran baju:', style: context.tt.labelSmall),
-                const SizedBox(width: 8),
-                for (final u in ukuranUrut) Padding(padding: const EdgeInsets.only(right: 6), child: BkChip(u, selected: ukuran == u, onTap: () => setState(() => ukuran = ukuran == u ? '' : u))),
+                for (final u in ukuranUrut) Padding(padding: const EdgeInsets.only(right: 8), child: BkChip(u, selected: ukuran == u, onTap: () => setState(() => ukuran = ukuran == u ? '' : u))),
               ]),
               const SizedBox(height: 12),
               GridView.count(
@@ -552,7 +552,7 @@ class _KasirTabState extends State<KasirTab> {
                             const Spacer(),
                             Row(children: [
                               Expanded(child: Text(rupiah(s.hargaOf(p)), style: context.tt.titleSmall!.copyWith(fontSize: 12, fontWeight: FontWeight.w700))),
-                              Icon(Icons.add_circle, color: c.navy),
+                              Container(width: 36, height: 36, decoration: BoxDecoration(color: c.navy, shape: BoxShape.circle), child: const Icon(Icons.add, size: 22, color: Color(0xFFF2F1EC))),
                             ]),
                           ]),
                         ),
@@ -812,7 +812,7 @@ class _ReportTabState extends State<ReportTab> {
         onRefresh: s.refresh,
         child: Constrained(
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
-            Row(children: [const Expanded(child: PageTitle('Laporan')), TextButton.icon(onPressed: s.refresh, icon: const Icon(Icons.refresh, size: 18), label: const Text('Perbarui'))]),
+            Row(children: [const Expanded(child: PageTitle('Laporan', plain: true)), TextButton.icon(onPressed: s.refresh, icon: const Icon(Icons.refresh, size: 18), label: const Text('Perbarui'))]),
             const SizedBox(height: 12),
             Row(children: [for (final (i, t) in ['Hari ini', 'Minggu ini', 'Bulan ini'].indexed) Padding(padding: const EdgeInsets.only(right: 8), child: BkChip(t, selected: period == i, onTap: () => setState(() => period = i)))]),
             const SizedBox(height: 14),
@@ -976,7 +976,7 @@ class SellerMoreTab extends StatelessWidget {
       bottom: false,
       child: Constrained(
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 24), children: [
-          const PageTitle('Akun'),
+          const PageTitle('Akun', plain: true),
           const SizedBox(height: 16),
           CardBox(
             onTap: () => push(context, const StoreProfileEditScreen()),

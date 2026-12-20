@@ -1,3 +1,6 @@
+import 'dart:ui' show ImageFilter;
+
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
 /// Token warna BatikKita, diambil dari Color Styles di Figma.
@@ -22,7 +25,30 @@ class BK extends ThemeExtension<BK> {
     required this.highlight,
     required this.onHighlight,
     required this.isDark,
+    required this.glass,
+    required this.glassBorder,
+    required this.sheet,
+    required this.bgTop,
+    required this.bgBottom,
+    required this.hint,
   });
+
+  /// Lapisan kaca (tombol header, kolom cari, navigasi) seperti di Figma.
+  final Color glass;
+  final Color glassBorder;
+  /// Latar lembar bawah & dialog (harus pekat).
+  final Color sheet;
+  final Color bgTop;
+  final Color bgBottom;
+  final Color hint;
+
+  /// Latar halaman: gradasi biru gelap di atas → hitam (Figma P04).
+  LinearGradient get bgGradient => LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [bgTop, bg, bgBottom],
+        stops: const [0, 0.22, 1],
+      );
 
   final Color bg;
   final Color card;
@@ -44,13 +70,13 @@ class BK extends ThemeExtension<BK> {
 
   static const dark = BK(
     bg: Color(0xFF090909),
-    card: Color(0xFF141414),
-    card2: Color(0xFF1B1B1B),
-    raised: Color(0xFF242424),
+    card: Color(0x12FFFFFF),
+    card2: Color(0x14FFFFFF),
+    raised: Color(0x24FFFFFF),
     text: Color(0xFFF2F1EC),
     text2: Color(0xFFC2C1BC),
-    border: Color(0xFF303030),
-    borderStrong: Color(0xFF3A3A3A),
+    border: Color(0x29FFFFFF),
+    borderStrong: Color(0x38FFFFFF),
     navy: Color(0xFF24364B),
     onNavy: Color(0xFFF2F1EC),
     green: Color(0xFF48B889),
@@ -60,12 +86,18 @@ class BK extends ThemeExtension<BK> {
     highlight: Color(0xFFE9E8E4),
     onHighlight: Color(0xFF090909),
     isDark: true,
+    glass: Color(0x1AFFFFFF),
+    glassBorder: Color(0x2EFFFFFF),
+    sheet: Color(0xFF14181F),
+    bgTop: Color(0xFF131C29),
+    bgBottom: Color(0xFF0C1016),
+    hint: Color(0xFFA9A9A6),
   );
 
   static const light = BK(
     bg: Color(0xFFF7F5F0),
     card: Color(0xFFFFFFFF),
-    card2: Color(0xFFEFECE5),
+    card2: Color(0xFFFFFFFF),
     raised: Color(0xFFE6E2D9),
     text: Color(0xFF141414),
     text2: Color(0xFF55534E),
@@ -80,6 +112,12 @@ class BK extends ThemeExtension<BK> {
     highlight: Color(0xFF24364B),
     onHighlight: Color(0xFFF2F1EC),
     isDark: false,
+    glass: Color(0xCCFFFFFF),
+    glassBorder: Color(0x1A000000),
+    sheet: Color(0xFFFFFFFF),
+    bgTop: Color(0xFFE6EBF2),
+    bgBottom: Color(0xFFF2F0EA),
+    hint: Color(0xFF8A8780),
   );
 
   @override
@@ -118,13 +156,22 @@ ThemeData buildTheme(BK c) {
     labelSmall: m(12, FontWeight.w500, c.text2),
   );
   return base.copyWith(
-    scaffoldBackgroundColor: c.bg,
-    canvasColor: c.bg,
+    scaffoldBackgroundColor: Colors.transparent,
+    canvasColor: c.sheet,
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: GradientPage(ZoomPageTransitionsBuilder()),
+      TargetPlatform.iOS: GradientPage(CupertinoPageTransitionsBuilder()),
+      TargetPlatform.macOS: GradientPage(CupertinoPageTransitionsBuilder()),
+      TargetPlatform.windows: GradientPage(ZoomPageTransitionsBuilder()),
+      TargetPlatform.linux: GradientPage(ZoomPageTransitionsBuilder()),
+      TargetPlatform.fuchsia: GradientPage(ZoomPageTransitionsBuilder()),
+    }),
+    actionIconTheme: ActionIconThemeData(backButtonIconBuilder: (_) => const Icon(IconData(0xe06e, fontFamily: 'Lucide'), size: 24)),
     colorScheme: (c.isDark ? const ColorScheme.dark() : const ColorScheme.light()).copyWith(
       primary: c.navy,
       onPrimary: c.onNavy,
       secondary: c.green,
-      surface: c.card,
+      surface: c.sheet,
       onSurface: c.text,
       error: c.red,
     ),
@@ -133,7 +180,7 @@ ThemeData buildTheme(BK c) {
     dividerColor: c.border,
     splashFactory: InkRipple.splashFactory,
     appBarTheme: AppBarTheme(
-      backgroundColor: c.bg,
+      backgroundColor: Colors.transparent,
       foregroundColor: c.text,
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -141,11 +188,11 @@ ThemeData buildTheme(BK c) {
       titleTextStyle: m(17, FontWeight.w700, c.text),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: c.card,
-      modalBackgroundColor: c.card,
+      backgroundColor: c.sheet,
+      modalBackgroundColor: c.sheet,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
     ),
-    dialogTheme: DialogThemeData(backgroundColor: c.card),
+    dialogTheme: DialogThemeData(backgroundColor: c.sheet),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: c.highlight,
       contentTextStyle: m(14, FontWeight.w600, c.onHighlight),
@@ -155,7 +202,7 @@ ThemeData buildTheme(BK c) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: c.card2,
-      hintStyle: m(15, FontWeight.w400, c.text2),
+      hintStyle: m(15, FontWeight.w400, c.hint),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.border)),
       enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: c.border)),
@@ -167,4 +214,33 @@ ThemeData buildTheme(BK c) {
     textSelectionTheme: TextSelectionThemeData(cursorColor: c.text, selectionColor: c.navy.withValues(alpha: 0.5)),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: c.text),
   );
+}
+
+/// Setiap halaman dilukis dengan gradasi latar, lalu memakai transisi bawaan platform.
+class GradientPage extends PageTransitionsBuilder {
+  const GradientPage(this.inner);
+  final PageTransitionsBuilder inner;
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) =>
+      inner.buildTransitions(route, context, animation, secondaryAnimation, DecoratedBox(decoration: BoxDecoration(gradient: context.bk.bgGradient), child: child));
+}
+
+/// Permukaan kaca buram (Figma: putih 10%, garis putih 18%, blur 24).
+class Glass extends StatelessWidget {
+  const Glass({super.key, required this.child, this.radius = 22, this.blur = true, this.color, this.borderColor});
+  final Widget child;
+  final double radius;
+  final bool blur;
+  final Color? color;
+  final Color? borderColor;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.bk;
+    final box = DecoratedBox(
+      decoration: BoxDecoration(color: color ?? c.glass, borderRadius: BorderRadius.circular(radius), border: Border.all(color: borderColor ?? c.glassBorder)),
+      child: child,
+    );
+    if (!blur) return box;
+    return ClipRRect(borderRadius: BorderRadius.circular(radius), child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12), child: box));
+  }
 }

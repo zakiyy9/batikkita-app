@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:provider/provider.dart';
 
 import '../data/app_state.dart';
@@ -11,6 +11,7 @@ import 'account.dart';
 import 'buyer_home.dart';
 import 'orders.dart';
 import 'start.dart';
+import '../theme/icons.dart';
 
 /// P15 Keranjang (tab).
 class CartTab extends StatelessWidget {

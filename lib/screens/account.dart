@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Icons;
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -11,6 +11,7 @@ import '../widgets/common.dart';
 import 'buyer_home.dart';
 import 'learn.dart';
 import 'start.dart';
+import '../theme/icons.dart';
 
 /// P28 Akun (pembeli). Juga dipakai J20 (penjual) lewat [seller].
 class AccountTab extends StatelessWidget {
