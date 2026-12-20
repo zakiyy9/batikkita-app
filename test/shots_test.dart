@@ -59,6 +59,7 @@ Future<AppState> boot(WidgetTester t, {String? login, String mode = 'pembeli', T
     if (!noOnboard) s.finishOnboarding();
     if (login != null) await s.signIn(login, 'batik123');
     s.setMode(mode);
+    if (!noOnboard) s.finishOnboarding();
     s.setTheme(theme);
   });
   await t.pumpWidget(RepaintBoundary(key: key, child: ChangeNotifierProvider.value(value: s, child: const BatikKitaApp())));
@@ -81,6 +82,25 @@ void main() {
     await snap(t, 'S01');
     await t.pump(const Duration(milliseconds: 1000));
     await snap(t, 'P01');
+  });
+  testWidgets('P01 saat sudah login (buka ulang)', (t) async {
+    t.view.physicalSize = const Size(390, 844);
+    t.view.devicePixelRatio = 1;
+    final s = AppState(LocalBackend());
+    await t.runAsync(() async {
+      await loadFonts();
+      await s.init();
+      await s.signIn('rifki@batikkita.id', 'batik123');
+      s.onboarded = false; // seperti aplikasi dibuka ulang
+    });
+    await t.pumpWidget(RepaintBoundary(key: key, child: ChangeNotifierProvider.value(value: s, child: const BatikKitaApp())));
+    await t.pump(const Duration(milliseconds: 1700));
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('SAYA PEMBELI'), findsOneWidget);
+    await snap(t, 'P01login');
+    await t.tap(find.text('SAYA PEMBELI'));
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text('Beranda'), findsOneWidget);
   });
   testWidgets('P04 beranda', (t) async {
     await boot(t);

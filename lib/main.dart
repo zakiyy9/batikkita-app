@@ -57,9 +57,9 @@ class _RootGateState extends State<RootGate> {
   @override
   Widget build(BuildContext context) {
     final s = context.watch<AppState>();
-    // S01 Pembuka tampil tiap aplikasi dibuka, lalu P01 bila belum masuk akun.
+    // Sesuai alur Figma: tiap aplikasi dibuka tampil S01 Pembuka lalu P01 Splash.
     if (!introDone || !s.ready) return IntroScreen(onDone: () => setState(() => introDone = true));
-    if (s.user == null && !s.onboarded) return const OnboardingScreen();
+    if (!s.onboarded) return const OnboardingScreen();
     if (s.mode == 'penjual' && s.isSeller) return const SellerShell();
     return const BuyerShell();
   }

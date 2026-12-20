@@ -76,6 +76,7 @@ class OnboardingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.bk;
+    final s = context.watch<AppState>();
     const white = Color(0xFFF2F1EC);
     return Scaffold(
       body: Stack(fit: StackFit.expand, children: [
@@ -109,16 +110,38 @@ class OnboardingScreen extends StatelessWidget {
                 const SizedBox(height: 22),
                 Text('Belanja batik langsung dari pengrajin, dan kelola usaha batikmu dalam satu aplikasi.', style: TextStyle(fontFamily: kFont, fontSize: 15, height: 1.5, color: c.text2)),
                 const SizedBox(height: 12),
-                Text('MASUK ATAU DAFTAR SEBAGAI', style: TextStyle(fontFamily: kFont, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1.5, color: c.text2)),
+                Text(s.user == null ? 'MASUK ATAU DAFTAR SEBAGAI' : 'LANJUTKAN SEBAGAI · ${s.user!.nama.toUpperCase()}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: kFont, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1.5, color: c.text2)),
                 const SizedBox(height: 12),
-                Btn('Saya pembeli', onTap: () => push(context, const LoginScreen())),
+                Btn('Saya pembeli', onTap: () {
+                  if (s.user == null) {
+                    push(context, const LoginScreen());
+                    return;
+                  }
+                  s.setMode('pembeli');
+                  s.finishOnboarding();
+                }),
                 const SizedBox(height: 12),
-                Btn('Saya penjual UMKM', kind: BtnKind.outline, onTap: () => push(context, const LoginScreen(asSeller: true))),
+                Btn('Saya penjual UMKM', kind: BtnKind.outline, onTap: () {
+                  if (s.user == null) {
+                    push(context, const LoginScreen(asSeller: true));
+                    return;
+                  }
+                  if (!s.isSeller) {
+                    push(context, const OpenStoreScreen());
+                    return;
+                  }
+                  s.setMode('penjual');
+                  s.finishOnboarding();
+                }),
                 const SizedBox(height: 10),
                 Center(
                   child: TextButton(
-                    onPressed: () => context.read<AppState>().finishOnboarding(),
-                    child: Text('Jelajahi dulu tanpa akun', style: TextStyle(fontFamily: kFont, fontSize: 14, fontWeight: FontWeight.w600, color: c.text2)),
+                    onPressed: () async {
+                      if (s.user == null) return s.finishOnboarding();
+                      await s.signOut();
+                      if (context.mounted) push(context, const LoginScreen());
+                    },
+                    child: Text(s.user == null ? 'Jelajahi dulu tanpa akun' : 'Bukan kamu? Ganti akun', style: TextStyle(fontFamily: kFont, fontSize: 14, fontWeight: FontWeight.w600, color: c.text2)),
                   ),
                 ),
               ]),

@@ -227,12 +227,14 @@ class AppState extends ChangeNotifier {
   // ---------------------------------------------------------------- akun
   Future<void> signIn(String email, String pass) async {
     user = await backend.signIn(email, pass);
+    onboarded = true;
     await refresh(silent: true);
     await _pushToast('Berhasil masuk');
   }
 
   Future<void> signUp({required String nama, required String email, required String telepon, required String pass, String? namaToko, String? lokasiToko}) async {
     user = await backend.signUp(nama: nama, email: email, telepon: telepon, password: pass);
+    onboarded = true;
     try {
       await backend.updateProfile(user!);
     } catch (_) {}
@@ -252,6 +254,7 @@ class AppState extends ChangeNotifier {
       await backend.upsert('stores', s.toMap());
     }
     mode = 'penjual';
+    onboarded = true;
     await _savePrefs();
     notifyListeners();
   }
@@ -260,6 +263,7 @@ class AppState extends ChangeNotifier {
     await backend.signOut();
     user = null;
     mode = 'pembeli';
+    onboarded = false;
     kasir.clear();
     await _savePrefs();
     await refresh(silent: true);

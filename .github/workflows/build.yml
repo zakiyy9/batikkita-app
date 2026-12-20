@@ -55,6 +55,12 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build web --release --base-href /${{ github.event.repository.name }}/ ${{ env.DEFINES }}
+      - name: Tandai versi agar HP memuat build terbaru (bukan cache)
+        run: |
+          V=${GITHUB_SHA::8}
+          sed -i "s#flutter_bootstrap.js\"#flutter_bootstrap.js?v=$V\"#" build/web/index.html
+          sed -i "s#\"main.dart.js\"#\"main.dart.js?v=$V\"#g" build/web/flutter_bootstrap.js
+          grep -c "v=$V" build/web/index.html build/web/flutter_bootstrap.js
       - run: cp build/web/index.html build/web/404.html && touch build/web/.nojekyll
       - name: Terbitkan ke GitHub Pages (branch gh-pages)
         uses: peaceiris/actions-gh-pages@v4
